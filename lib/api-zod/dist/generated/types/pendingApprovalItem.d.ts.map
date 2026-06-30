@@ -1,0 +1,1 @@
+{"version":3,"file":"pendingApprovalItem.d.ts","sourceRoot":"","sources":["../../../src/generated/types/pendingApprovalItem.ts"],"names":[],"mappings":"AAAA;;;;;;GAMG;AACH,OAAO,KAAK,EAAE,2BAA2B,EAAE,MAAM,+BAA+B,CAAC;AACjF,OAAO,KAAK,EAAE,mBAAmB,EAAE,MAAM,uBAAuB,CAAC;AAEjE,MAAM,MAAM,mBAAmB,GAAG,2BAA2B,GAAG,CAAC;IAC/D,QAAQ,CAAC,EAAE,mBAAmB,GAAG,IAAI,CAAC;CACvC,CAAC,CAAC"}

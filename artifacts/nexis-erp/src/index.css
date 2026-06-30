@@ -1,0 +1,309 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-card-border: hsl(var(--card-border));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-popover-border: hsl(var(--popover-border));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary-border: var(--primary-border);
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-secondary-border: var(--secondary-border);
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-muted-border: var(--muted-border);
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-accent-border: var(--accent-border);
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-destructive-border: var(--destructive-border);
+
+  --color-success: hsl(var(--success));
+  --color-success-foreground: hsl(var(--success-foreground));
+  --color-success-muted: hsl(var(--success-muted));
+
+  --color-warning: hsl(var(--warning));
+  --color-trend-down: hsl(var(--trend-down));
+
+  --color-chart-1: hsl(var(--chart-1));
+  --color-chart-2: hsl(var(--chart-2));
+  --color-chart-3: hsl(var(--chart-3));
+  --color-chart-4: hsl(var(--chart-4));
+  --color-chart-5: hsl(var(--chart-5));
+
+  --color-sidebar: hsl(var(--sidebar));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-primary-border: var(--sidebar-primary-border);
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-accent-border: var(--sidebar-accent-border);
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+  --color-sidebar-muted: hsl(var(--sidebar-muted));
+
+  --color-role-admin: #667eea;
+  --color-role-sales: #48bb78;
+  --color-role-production: #ed8936;
+  --color-role-inventory: #9f7aea;
+  --color-role-procurement: #38b2ac;
+  --color-role-finance: #f56565;
+  --color-role-executive: #805ad5;
+  --color-brand-purple: #764ba2;
+
+  --font-sans: var(--app-font-sans);
+  --font-serif: var(--app-font-serif);
+  --font-mono: var(--app-font-mono);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --button-outline: rgba(0, 0, 0, 0.1);
+  --badge-outline: rgba(0, 0, 0, 0.05);
+  --opaque-button-border-intensity: -8;
+  --elevate-1: rgba(0, 0, 0, 0.03);
+  --elevate-2: rgba(0, 0, 0, 0.08);
+
+  /* App background #f7fafc */
+  --background: 204 45% 98%;
+  /* Primary headings #1a202c */
+  --foreground: 220 26% 14%;
+  /* Light borders #e2e8f0 */
+  --border: 214 32% 91%;
+  --input: 214 32% 91%;
+  --ring: 229 76% 66%;
+
+  /* Cards #ffffff */
+  --card: 0 0% 100%;
+  --card-foreground: 220 26% 14%;
+  --card-border: 214 32% 91%;
+
+  --popover: 0 0% 100%;
+  --popover-foreground: 220 26% 14%;
+  --popover-border: 214 32% 91%;
+
+  /* Primary blue #667eea */
+  --primary: 229 76% 66%;
+  --primary-foreground: 0 0% 100%;
+  --primary-border: hsl(var(--primary));
+
+  /* Icon backgrounds #edf2f7 */
+  --secondary: 210 38% 95%;
+  --secondary-foreground: 220 26% 14%;
+  --secondary-border: hsl(var(--secondary));
+
+  --muted: 210 38% 95%;
+  /* Secondary text #718096 */
+  --muted-foreground: 216 15% 52%;
+  --muted-border: hsl(var(--muted));
+
+  /* Sidebar hover #2d3748 */
+  --accent: 218 23% 23%;
+  --accent-foreground: 0 0% 100%;
+  --accent-border: hsl(var(--accent));
+
+  /* Destructive #e53e3e */
+  --destructive: 0 76% 57%;
+  --destructive-foreground: 0 0% 100%;
+  --destructive-border: hsl(var(--destructive));
+
+  /* Success trend #48bb78 */
+  --success: 145 46% 51%;
+  --success-foreground: 152 42% 23%;
+  --success-muted: 139 73% 87%;
+
+  /* Warning / production accent #ed8936 */
+  --warning: 27 84% 57%;
+  /* Trend down #f56565 */
+  --trend-down: 0 88% 68%;
+
+  /* Dark sidebar #1a202c */
+  --sidebar: 220 26% 14%;
+  --sidebar-foreground: 0 0% 100%;
+  --sidebar-border: 218 23% 23%;
+  /* Active nav item #4a5568 */
+  --sidebar-primary: 218 17% 35%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-primary-border: hsl(var(--sidebar-primary));
+  /* Hover #2d3748 */
+  --sidebar-accent: 218 23% 23%;
+  --sidebar-accent-foreground: 0 0% 100%;
+  --sidebar-accent-border: hsl(var(--sidebar-accent));
+  --sidebar-ring: 229 76% 66%;
+  /* Muted sidebar text #a0aec0 */
+  --sidebar-muted: 214 20% 69%;
+
+  --chart-1: 229 76% 66%;
+  --chart-2: 145 46% 51%;
+  --chart-3: 27 84% 57%;
+  --chart-4: 260 73% 70%;
+  --chart-5: 177 52% 46%;
+
+  --app-font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --app-font-serif: Georgia, serif;
+  --app-font-mono: ui-monospace, "Cascadia Code", Menlo, monospace;
+  --radius: 0.375rem;
+
+  --shadow-2xs: 0px 1px 2px 0px rgba(0, 0, 0, 0.05);
+  --shadow-xs: 0px 1px 2px 0px rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0px 1px 2px 0px rgba(0, 0, 0, 0.05);
+  --shadow: 0px 1px 3px 0px rgba(0, 0, 0, 0.1), 0px 1px 2px -1px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0px 4px 6px -1px rgba(0, 0, 0, 0.1), 0px 2px 4px -2px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0px 10px 15px -3px rgba(0, 0, 0, 0.1), 0px 4px 6px -4px rgba(0, 0, 0, 0.1);
+  --shadow-xl: 0px 20px 25px -5px rgba(0, 0, 0, 0.1), 0px 8px 10px -6px rgba(0, 0, 0, 0.1);
+  --shadow-2xl: 0px 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+.dark {
+  --button-outline: rgba(255, 255, 255, 0.1);
+  --badge-outline: rgba(255, 255, 255, 0.05);
+  --opaque-button-border-intensity: 9;
+  --elevate-1: rgba(255, 255, 255, 0.04);
+  --elevate-2: rgba(255, 255, 255, 0.09);
+
+  --background: 204 45% 98%;
+  --foreground: 220 26% 14%;
+  --border: 214 32% 91%;
+  --input: 214 32% 91%;
+  --ring: 229 76% 66%;
+  --card: 0 0% 100%;
+  --card-foreground: 220 26% 14%;
+  --card-border: 214 32% 91%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 220 26% 14%;
+  --popover-border: 214 32% 91%;
+  --primary: 229 76% 66%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 210 38% 95%;
+  --secondary-foreground: 220 26% 14%;
+  --muted: 210 38% 95%;
+  --muted-foreground: 216 15% 52%;
+  --accent: 218 23% 23%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 0 76% 57%;
+  --destructive-foreground: 0 0% 100%;
+  --success: 145 46% 51%;
+  --success-foreground: 152 42% 23%;
+  --success-muted: 139 73% 87%;
+  --warning: 27 84% 57%;
+  --trend-down: 0 88% 68%;
+  --sidebar: 220 26% 14%;
+  --sidebar-foreground: 0 0% 100%;
+  --sidebar-border: 218 23% 23%;
+  --sidebar-primary: 218 17% 35%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 218 23% 23%;
+  --sidebar-accent-foreground: 0 0% 100%;
+  --sidebar-ring: 229 76% 66%;
+  --sidebar-muted: 214 20% 69%;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply font-sans antialiased bg-background text-foreground selection:bg-primary/20 selection:text-foreground;
+  }
+}
+
+@layer utilities {
+  .login-gradient {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  }
+  .text-label {
+    color: #4a5568;
+  }
+  .badge-online {
+    background-color: #c6f6d5;
+    color: #22543d;
+    border-color: #9ae6b4;
+  }
+  .alert-error {
+    background-color: #fed7d7;
+    color: #c53030;
+    border-color: #feb2b2;
+  }
+  input[type="search"]::-webkit-search-cancel-button {
+    @apply hidden;
+  }
+  [contenteditable][data-placeholder]:empty::before {
+    content: attr(data-placeholder);
+    color: hsl(var(--muted-foreground));
+    pointer-events: none;
+  }
+  .toggle-elevate::before,
+  .toggle-elevate-2::before {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0px;
+    border-radius: inherit;
+    z-index: -1;
+  }
+  .toggle-elevate.toggle-elevated::before {
+    background-color: var(--elevate-2);
+  }
+  .border.toggle-elevate::before {
+    inset: -1px;
+  }
+  .hover-elevate:not(.no-default-hover-elevate),
+  .active-elevate:not(.no-default-active-elevate),
+  .hover-elevate-2:not(.no-default-hover-elevate),
+  .active-elevate-2:not(.no-default-active-elevate) {
+    position: relative;
+    z-index: 0;
+  }
+  .hover-elevate:not(.no-default-hover-elevate)::after,
+  .active-elevate:not(.no-default-active-elevate)::after,
+  .hover-elevate-2:not(.no-default-hover-elevate)::after,
+  .active-elevate-2:not(.no-default-active-elevate)::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0px;
+    border-radius: inherit;
+    z-index: 999;
+  }
+  .hover-elevate:hover:not(.no-default-hover-elevate)::after,
+  .active-elevate:active:not(.no-default-active-elevate)::after {
+    background-color: var(--elevate-1);
+  }
+  .hover-elevate-2:hover:not(.no-default-hover-elevate)::after,
+  .active-elevate-2:active:not(.no-default-active-elevate)::after {
+    background-color: var(--elevate-2);
+  }
+  .border.hover-elevate:not(.no-hover-interaction-elevate)::after,
+  .border.active-elevate:not(.no-active-interaction-elevate)::after,
+  .border.hover-elevate-2:not(.no-hover-interaction-elevate)::after,
+  .border.active-elevate-2:not(.no-active-interaction-elevate)::after,
+  .border.hover-elevate:not(.no-hover-interaction-elevate)::after {
+    inset: -1px;
+  }
+}

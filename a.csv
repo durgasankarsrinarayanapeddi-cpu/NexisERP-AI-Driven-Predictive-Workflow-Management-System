@@ -1,0 +1,11 @@
+product_name,category,q1_sales,q2_sales,q3_sales,q4_sales
+VoltEdge A1,Flagship,12000,15000,13000,17000
+VoltEdge Neo,Mid-range,22000,18000,24000,19000
+VoltEdge Lite,Budget,9000,11500,9500,12500
+VoltEdge Ultra,Premium,5000,7200,5400,8100
+VoltEdge Go,Entry-level,16000,14000,17500,15000
+VoltEdge Max,Mid-range,10500,13200,11100,14500
+VoltEdge Mini,Compact,7000,9200,7600,9800
+VoltEdge Prime,Flagship,13500,16800,14200,18500
+VoltEdge Core,Budget,8200,10100,8700,11300
+VoltEdge Air,Compact,6400,8300,6900,9100

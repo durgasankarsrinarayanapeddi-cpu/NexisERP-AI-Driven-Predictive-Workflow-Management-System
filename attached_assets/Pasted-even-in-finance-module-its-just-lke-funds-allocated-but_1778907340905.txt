@@ -1,0 +1,17 @@
+even in finance module its just lke funds allocated but not showing how and where the money went its important to know how the moneys going right
+and in orchestrator dashboard what exactly is it reflecting upon which products workflow pipeline is displayed what event queue is it discribing  what module communication is happening exactly its just like a dummy page of no use .
+see when a sales sheet is uploaded then it finds out the best selling (say samsung zflip)and worst selling products either to improve profits.
+then from the sales module a forecast is generated (for the zby selecting the best algorithm from the given list based on metrics like rmse.
+for this product(z flip) what are the necessary materials(say display,battery ,camera ,aluminium chasis are necessary ) to build it are verified from the existing inventory levels,
+case 1)if sufficient then directly scheduled to the production planner
+case2)if not it reports to the finance dept regarding which material like display /battery etc .corresponding time stamp and information must be shown in the pipeline (like display units are in deficit cant start production yet, forwarded the issue to finance dept)
+finsnce admin schedules and allocates the budget and forwards it to the supplier and procurement department . here the procurement module selects the best supplier for the given list and allots the lot for the budget allocated material.for example if the budget is not allocated by the finance admin then the pipeline should say pending by finance. if not then it displaus something liek( display units have recieved the budget procurement is being made)once the materials are recieved then procurement admin marks delivered which updates the inventory .now the workflow continues from here same as case1
+once evry hing has been set the production module starts the production .
+this is the example workflow of a product which is one of the best sold in csv . then what about 2nd best and 3rd best ?
+they too follow the same workflow as above simultaneously hence there will be some problems in the departments liek which workflow would be assigned first whose needs are to be given first etc which are handled  ai automation 
+and thus it becomes an ai based workflow automation system
+whatever the extra features may be the end user must be able to see and understand this workflow properly.
+rest all are cherries on top.
+the heart of the project is this workflow management with automation wherever possible
+if any relavent and genuine logic in the flow  is missing , then entire project becomes trash. 
+focus on this 

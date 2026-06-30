@@ -1,0 +1,2257 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: NexisERP API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: orchestrator
+    description: Central Orchestrator operations
+  - name: sales
+    description: Sales Intelligence operations
+  - name: production
+    description: Production Planning operations
+  - name: inventory
+    description: Inventory Management operations
+  - name: supplier
+    description: Supplier & Procurement operations
+  - name: finance
+    description: Finance Management operations
+  - name: hr
+    description: Human Resource operations
+  - name: llm
+    description: LLM Intelligence operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  # Auth
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Unauthorized
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout user
+      responses:
+        "200":
+          description: Logged out
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+
+  # SSE
+  /sse:
+    get:
+      operationId: connectSSE
+      tags: [orchestrator]
+      summary: Connect to Server-Sent Events stream
+      responses:
+        "200":
+          description: SSE stream
+
+  # Products & CSV
+  /sales/upload:
+    post:
+      operationId: uploadSalesCSV
+      tags: [sales]
+      summary: Upload CSV with product sales data
+      requestBody:
+        required: true
+        content:
+          text/csv:
+            schema:
+              type: string
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CsvUploadBody"
+      responses:
+        "200":
+          description: Upload result with product analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CsvUploadResult"
+
+  /sales/products:
+    get:
+      operationId: getProducts
+      tags: [sales]
+      summary: Get all product sales data
+      responses:
+        "200":
+          description: Products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProductSalesData"
+
+  /sales/products/launch-workflows:
+    post:
+      operationId: launchProductWorkflows
+      tags: [sales]
+      summary: Launch parallel workflow pipelines for all forecasted products
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LaunchWorkflowsInput"
+      responses:
+        "200":
+          description: Workflows launched
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LaunchWorkflowsResult"
+
+  # Product Workflows
+  /workflows/audit:
+    get:
+      operationId: getWorkflowAuditTrail
+      tags: [orchestrator]
+      summary: Get full admin decision audit trail across all workflows
+      responses:
+        "200":
+          description: Audit trail entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuditEntry"
+
+  /workflows:
+    get:
+      operationId: getProductWorkflows
+      tags: [orchestrator]
+      summary: Get all product workflow pipelines
+      responses:
+        "200":
+          description: Workflows
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProductWorkflowSummary"
+
+  /workflows/approvals/pending:
+    get:
+      operationId: getPendingWorkflowApprovals
+      tags: [orchestrator]
+      summary: Get all pending approvals across workflows
+      responses:
+        "200":
+          description: Pending approvals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PendingApprovalItem"
+
+  /workflows/{id}:
+    get:
+      operationId: getProductWorkflow
+      tags: [orchestrator]
+      summary: Get a single workflow with events and approvals
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Workflow detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductWorkflowDetail"
+
+  /workflows/{id}/approve:
+    post:
+      operationId: approveWorkflowStage
+      tags: [orchestrator]
+      summary: Approve a workflow stage
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkflowApproveInput"
+      responses:
+        "200":
+          description: Approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductWorkflowBase"
+
+  /workflows/{id}/reject:
+    post:
+      operationId: rejectWorkflowStage
+      tags: [orchestrator]
+      summary: Reject a workflow stage with reason
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkflowRejectInput"
+      responses:
+        "200":
+          description: Rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductWorkflowBase"
+
+  /workflows/{id}/resume:
+    post:
+      operationId: resumeWorkflow
+      tags: [orchestrator]
+      summary: Resume a paused/held workflow
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkflowResumeInput"
+      responses:
+        "200":
+          description: Resumed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductWorkflowBase"
+
+  /workflows/{id}/events:
+    get:
+      operationId: getWorkflowEvents
+      tags: [orchestrator]
+      summary: Get events for a workflow
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProductWorkflowEventItem"
+
+  # Orchestrator
+  /orchestrator/state:
+    get:
+      operationId: getWorkflowState
+      tags: [orchestrator]
+      summary: Get current workflow state
+      responses:
+        "200":
+          description: Workflow state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkflowState"
+    patch:
+      operationId: updateWorkflowState
+      tags: [orchestrator]
+      summary: Update workflow state
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkflowStateUpdate"
+      responses:
+        "200":
+          description: Updated workflow state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkflowState"
+
+  /orchestrator/events:
+    get:
+      operationId: getEvents
+      tags: [orchestrator]
+      summary: Get event log
+      responses:
+        "200":
+          description: Events list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WorkflowEvent"
+    post:
+      operationId: createEvent
+      tags: [orchestrator]
+      summary: Create workflow event
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkflowEventInput"
+      responses:
+        "201":
+          description: Event created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkflowEvent"
+
+  /orchestrator/notifications:
+    get:
+      operationId: getNotifications
+      tags: [orchestrator]
+      summary: Get notifications
+      responses:
+        "200":
+          description: Notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+
+  /orchestrator/notifications/{id}/read:
+    patch:
+      operationId: markNotificationRead
+      tags: [orchestrator]
+      summary: Mark notification as read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Notification marked as read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Notification"
+
+  /orchestrator/approvals:
+    get:
+      operationId: getApprovals
+      tags: [orchestrator]
+      summary: Get pending approvals
+      responses:
+        "200":
+          description: Approvals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Approval"
+
+  /orchestrator/approvals/{id}:
+    patch:
+      operationId: processApproval
+      tags: [orchestrator]
+      summary: Approve or reject
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApprovalDecision"
+      responses:
+        "200":
+          description: Approval processed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Approval"
+
+  /orchestrator/module-status:
+    get:
+      operationId: getModuleStatus
+      tags: [orchestrator]
+      summary: Get all module statuses
+      responses:
+        "200":
+          description: Module statuses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ModuleStatus"
+
+  /orchestrator/reset:
+    post:
+      operationId: resetWorkflow
+      tags: [orchestrator]
+      summary: Reset workflow to initial state
+      responses:
+        "200":
+          description: Workflow reset
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkflowState"
+
+  /orchestrator/summary:
+    get:
+      operationId: getOrchestratorSummary
+      tags: [orchestrator]
+      summary: Get orchestrator dashboard summary
+      responses:
+        "200":
+          description: Orchestrator summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrchestratorSummary"
+
+  # Sales
+  /sales/forecast:
+    get:
+      operationId: getForecast
+      tags: [sales]
+      summary: Get current forecast
+      responses:
+        "200":
+          description: Forecast data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Forecast"
+    post:
+      operationId: runForecast
+      tags: [sales]
+      summary: Run forecast engine
+      responses:
+        "200":
+          description: Forecast result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Forecast"
+
+  /sales/forecast/sync:
+    post:
+      operationId: syncForecast
+      tags: [sales]
+      summary: Approve and sync forecast to production
+      responses:
+        "200":
+          description: Synced forecast
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Forecast"
+
+  /sales/forecast/reset:
+    post:
+      operationId: resetForecast
+      tags: [sales]
+      summary: Reset forecast data
+      responses:
+        "200":
+          description: Reset done
+
+  /sales/models:
+    get:
+      operationId: getModels
+      tags: [sales]
+      summary: Get model leaderboard
+      responses:
+        "200":
+          description: Models
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ForecastModel"
+
+  /sales/history:
+    get:
+      operationId: getSalesHistory
+      tags: [sales]
+      summary: Get historical sales data
+      responses:
+        "200":
+          description: Sales history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SalesDataPoint"
+
+  /sales/actual:
+    post:
+      operationId: submitActualSales
+      tags: [sales]
+      summary: Submit actual sales for feedback loop
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ActualSalesInput"
+      responses:
+        "200":
+          description: Actual sales submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeedbackResult"
+
+  /sales/retrain:
+    post:
+      operationId: retrainModel
+      tags: [sales]
+      summary: Retrain model with actual data
+      responses:
+        "200":
+          description: Retraining result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RetrainResult"
+
+  /sales/summary:
+    get:
+      operationId: getSalesSummary
+      tags: [sales]
+      summary: Get sales dashboard summary KPIs
+      responses:
+        "200":
+          description: Sales summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SalesSummary"
+
+  # Production
+  /production/plan:
+    get:
+      operationId: getProductionPlan
+      tags: [production]
+      summary: Get current production plan
+      responses:
+        "200":
+          description: Production plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductionPlan"
+    post:
+      operationId: generateProductionPlan
+      tags: [production]
+      summary: Generate production plan from forecast
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateProductionPlanInput"
+      responses:
+        "200":
+          description: Production plan generated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductionPlan"
+
+  /production/bom:
+    get:
+      operationId: getBOM
+      tags: [production]
+      summary: Get Bill of Materials
+      responses:
+        "200":
+          description: BOM items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BOMItem"
+
+  /production/requirements:
+    get:
+      operationId: getProductionRequirements
+      tags: [production]
+      summary: Get material requirements
+      responses:
+        "200":
+          description: Requirements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MaterialRequirement"
+
+  /production/start:
+    post:
+      operationId: startProduction
+      tags: [production]
+      summary: Start production run
+      responses:
+        "200":
+          description: Production started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductionPlan"
+
+  /production/complete:
+    post:
+      operationId: completeProduction
+      tags: [production]
+      summary: Mark production as complete with yield data
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompleteProductionInput"
+      responses:
+        "200":
+          description: Production completed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductionPlan"
+
+  /production/runs:
+    get:
+      operationId: getProductionRuns
+      tags: [production]
+      summary: Get all historical production runs
+      responses:
+        "200":
+          description: Production run history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProductionPlan"
+
+  /production/summary:
+    get:
+      operationId: getProductionSummary
+      tags: [production]
+      summary: Get production dashboard summary
+      responses:
+        "200":
+          description: Production summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductionSummary"
+
+  # Inventory
+  /inventory/materials:
+    get:
+      operationId: getMaterials
+      tags: [inventory]
+      summary: Get all raw materials
+      responses:
+        "200":
+          description: Materials
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Material"
+
+  /inventory/finished-goods:
+    get:
+      operationId: getFinishedGoods
+      tags: [inventory]
+      summary: Get finished goods
+      responses:
+        "200":
+          description: Finished goods
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FinishedGood"
+
+  /inventory/gaps:
+    get:
+      operationId: getInventoryGaps
+      tags: [inventory]
+      summary: Get inventory gaps / shortages
+      responses:
+        "200":
+          description: Gaps
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/InventoryGap"
+
+  /inventory/check-sufficiency:
+    post:
+      operationId: checkInventorySufficiency
+      tags: [inventory]
+      summary: Check material sufficiency against requirements
+      responses:
+        "200":
+          description: Sufficiency result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SufficiencyResult"
+
+  /inventory/receive-materials:
+    post:
+      operationId: receiveMaterials
+      tags: [inventory]
+      summary: Mark materials as received from supplier
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MaterialReceiptInput"
+      responses:
+        "200":
+          description: Materials received
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SufficiencyResult"
+
+  /inventory/reconcile:
+    post:
+      operationId: reconcileInventory
+      tags: [inventory]
+      summary: Reconcile inventory after production
+      responses:
+        "200":
+          description: Reconciled
+
+  /inventory/movements:
+    get:
+      operationId: getInventoryMovements
+      tags: [inventory]
+      summary: Get inventory movement log
+      responses:
+        "200":
+          description: Movements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/InventoryMovement"
+
+  /inventory/projection:
+    get:
+      operationId: getStockProjection
+      tags: [inventory]
+      summary: Project stock levels after current production run completes
+      responses:
+        "200":
+          description: Stock projection
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StockProjectionItem"
+
+  /inventory/summary:
+    get:
+      operationId: getInventorySummary
+      tags: [inventory]
+      summary: Get inventory dashboard summary
+      responses:
+        "200":
+          description: Inventory summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InventorySummary"
+
+  # Supplier
+  /supplier/suppliers:
+    get:
+      operationId: getSuppliers
+      tags: [supplier]
+      summary: Get supplier directory
+      responses:
+        "200":
+          description: Suppliers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Supplier"
+
+  /supplier/purchase-orders/bulk-generate:
+    post:
+      operationId: bulkGeneratePOs
+      tags: [supplier]
+      summary: Auto-generate draft POs for all pending procurement requests
+      responses:
+        "200":
+          description: Bulk PO generation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BulkPOResult"
+
+  /supplier/purchase-orders:
+    get:
+      operationId: getPurchaseOrders
+      tags: [supplier]
+      summary: Get all purchase orders
+      responses:
+        "200":
+          description: Purchase orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PurchaseOrder"
+    post:
+      operationId: createPurchaseOrder
+      tags: [supplier]
+      summary: Create a purchase order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PurchaseOrderInput"
+      responses:
+        "201":
+          description: PO created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PurchaseOrder"
+
+  /supplier/purchase-orders/{id}/submit:
+    post:
+      operationId: submitPurchaseOrder
+      tags: [supplier]
+      summary: Submit PO for finance approval
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: PO submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PurchaseOrder"
+
+  /supplier/purchase-orders/{id}/deliver:
+    post:
+      operationId: confirmDelivery
+      tags: [supplier]
+      summary: Confirm delivery of purchase order
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Delivery confirmed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PurchaseOrder"
+
+  /supplier/procurement-requests:
+    get:
+      operationId: getProcurementRequests
+      tags: [supplier]
+      summary: Get procurement requests from orchestrator
+      responses:
+        "200":
+          description: Procurement requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProcurementRequest"
+
+  /supplier/summary:
+    get:
+      operationId: getSupplierSummary
+      tags: [supplier]
+      summary: Get supplier dashboard summary
+      responses:
+        "200":
+          description: Supplier summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupplierSummary"
+
+  # Finance
+  /finance/budget:
+    get:
+      operationId: getBudget
+      tags: [finance]
+      summary: Get budget overview
+      responses:
+        "200":
+          description: Budget
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Budget"
+    patch:
+      operationId: updateBudget
+      tags: [finance]
+      summary: Update budget allocation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BudgetUpdate"
+      responses:
+        "200":
+          description: Budget updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Budget"
+
+  /finance/transactions:
+    get:
+      operationId: getTransactions
+      tags: [finance]
+      summary: Get financial transactions
+      responses:
+        "200":
+          description: Transactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Transaction"
+
+  /finance/po-approvals:
+    get:
+      operationId: getPOApprovals
+      tags: [finance]
+      summary: Get POs pending financial approval
+      responses:
+        "200":
+          description: PO approvals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PurchaseOrder"
+
+  /finance/po-approvals/{id}:
+    post:
+      operationId: approvePO
+      tags: [finance]
+      summary: Approve or reject a PO financially
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/POApprovalInput"
+      responses:
+        "200":
+          description: PO approval processed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PurchaseOrder"
+
+  /finance/summary:
+    get:
+      operationId: getFinanceSummary
+      tags: [finance]
+      summary: Get finance dashboard summary
+      responses:
+        "200":
+          description: Finance summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FinanceSummary"
+
+  # HR
+  /hr/employees:
+    get:
+      operationId: getEmployees
+      tags: [hr]
+      summary: Get employee directory
+      responses:
+        "200":
+          description: Employees
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Employee"
+
+  /hr/workforce-allocation:
+    get:
+      operationId: getWorkforceAllocation
+      tags: [hr]
+      summary: Get workforce allocation
+      responses:
+        "200":
+          description: Workforce allocation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkforceAllocation"
+    post:
+      operationId: allocateWorkforce
+      tags: [hr]
+      summary: Allocate workforce to production
+      responses:
+        "200":
+          description: Workforce allocated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkforceAllocation"
+
+  /hr/summary:
+    get:
+      operationId: getHRSummary
+      tags: [hr]
+      summary: Get HR dashboard summary
+      responses:
+        "200":
+          description: HR summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HRSummary"
+
+  # LLM
+  /llm/explain:
+    post:
+      operationId: getExplanation
+      tags: [llm]
+      summary: Get natural language explanation of current system state
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExplanationRequest"
+      responses:
+        "200":
+          description: Explanation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExplanationResponse"
+
+  /llm/summary:
+    get:
+      operationId: getLLMSummary
+      tags: [llm]
+      summary: Get executive summary of current ERP state
+      responses:
+        "200":
+          description: Executive summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExplanationResponse"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+
+    # Auth
+    LoginInput:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [user]
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+
+    User:
+      type: object
+      required: [id, username, role, name]
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+          enum: [admin, sales, production, inventory, procurement, finance, hr, executive]
+
+    # Orchestrator
+    WorkflowState:
+      type: object
+      required: [id, stage, forecastTarget, forecastApproved, productionStatus, procurementStatus, financeStatus, inventoryStatus, lastUpdated]
+      properties:
+        id:
+          type: integer
+        stage:
+          type: string
+        productName:
+          type: string
+        forecastTarget:
+          type: ["integer", "null"]
+        forecastApproved:
+          type: boolean
+        productionStatus:
+          type: string
+        procurementStatus:
+          type: string
+        financeStatus:
+          type: string
+        inventoryStatus:
+          type: string
+        lastUpdated:
+          type: string
+        isPaused:
+          type: boolean
+
+    WorkflowStateUpdate:
+      type: object
+      properties:
+        stage:
+          type: string
+        forecastTarget:
+          type: ["integer", "null"]
+        forecastApproved:
+          type: boolean
+        productionStatus:
+          type: string
+        procurementStatus:
+          type: string
+        financeStatus:
+          type: string
+        inventoryStatus:
+          type: string
+        isPaused:
+          type: boolean
+
+    WorkflowEvent:
+      type: object
+      required: [id, module, eventType, description, createdAt]
+      properties:
+        id:
+          type: integer
+        module:
+          type: string
+        eventType:
+          type: string
+        description:
+          type: string
+        metadata:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    WorkflowEventInput:
+      type: object
+      required: [module, eventType, description]
+      properties:
+        module:
+          type: string
+        eventType:
+          type: string
+        description:
+          type: string
+        metadata:
+          type: ["string", "null"]
+
+    Notification:
+      type: object
+      required: [id, toModule, fromModule, type, message, isRead, createdAt]
+      properties:
+        id:
+          type: integer
+        toModule:
+          type: string
+        fromModule:
+          type: string
+        type:
+          type: string
+          enum: [info, warning, approval, completion]
+        message:
+          type: string
+        isRead:
+          type: boolean
+        createdAt:
+          type: string
+
+    Approval:
+      type: object
+      required: [id, type, description, status, createdAt]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+        relatedId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+        decidedAt:
+          type: ["string", "null"]
+
+    ApprovalDecision:
+      type: object
+      required: [decision]
+      properties:
+        decision:
+          type: string
+          enum: [approved, rejected]
+        notes:
+          type: string
+
+    ModuleStatus:
+      type: object
+      required: [module, lastEvent, status, awaitingResponse, lastSyncTime]
+      properties:
+        module:
+          type: string
+        lastEvent:
+          type: string
+        status:
+          type: string
+        awaitingResponse:
+          type: boolean
+        lastSyncTime:
+          type: string
+
+    OrchestratorSummary:
+      type: object
+      required: [currentStage, forecastTarget, pendingApprovals, criticalAlerts, modulesOnline, lastProcessedEvent, completionPercent, totalEvents]
+      properties:
+        currentStage:
+          type: string
+        forecastTarget:
+          type: ["integer", "null"]
+        pendingApprovals:
+          type: integer
+        criticalAlerts:
+          type: integer
+        modulesOnline:
+          type: integer
+        totalModules:
+          type: integer
+        lastProcessedEvent:
+          type: string
+        completionPercent:
+          type: integer
+        totalEvents:
+          type: integer
+        isPaused:
+          type: boolean
+
+    # Sales
+    Forecast:
+      type: object
+      required: [id, quarter, predictedUnits, selectedModel, modelAccuracy, confidenceLevel, volatilityIndex, isApproved, createdAt]
+      properties:
+        id:
+          type: integer
+        quarter:
+          type: string
+        previousQuarterSales:
+          type: ["integer", "null"]
+        predictedUnits:
+          type: integer
+        selectedModel:
+          type: string
+        modelAccuracy:
+          type: number
+        confidenceLevel:
+          type: string
+        volatilityIndex:
+          type: string
+        isApproved:
+          type: boolean
+        actualSales:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+
+    ForecastModel:
+      type: object
+      required: [id, name, rmse, mae, r2Score, status]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        rmse:
+          type: number
+        mae:
+          type: number
+        r2Score:
+          type: number
+        status:
+          type: string
+          enum: [selected, rejected]
+
+    SalesDataPoint:
+      type: object
+      required: [period, sales, type]
+      properties:
+        period:
+          type: string
+        sales:
+          type: integer
+        type:
+          type: string
+          enum: [historical, forecast]
+
+    ActualSalesInput:
+      type: object
+      required: [actualUnits, quarter]
+      properties:
+        actualUnits:
+          type: integer
+        quarter:
+          type: string
+
+    FeedbackResult:
+      type: object
+      required: [deviation, deviationPercent, recommendation]
+      properties:
+        deviation:
+          type: integer
+        deviationPercent:
+          type: number
+        recommendation:
+          type: string
+
+    RetrainResult:
+      type: object
+      required: [message, newAccuracy, improvement]
+      properties:
+        message:
+          type: string
+        newAccuracy:
+          type: number
+        improvement:
+          type: number
+
+    SalesSummary:
+      type: object
+      required: [previousQuarterSales, forecastTarget, selectedModel, modelAccuracy, confidenceLevel, volatilityIndex, isApproved]
+      properties:
+        previousQuarterSales:
+          type: ["integer", "null"]
+        forecastTarget:
+          type: ["integer", "null"]
+        selectedModel:
+          type: string
+        modelAccuracy:
+          type: number
+        confidenceLevel:
+          type: string
+        volatilityIndex:
+          type: string
+        isApproved:
+          type: boolean
+        actualSales:
+          type: ["integer", "null"]
+        forecastDeviation:
+          type: ["number", "null"]
+
+    # Production
+    ProductionPlan:
+      type: object
+      required: [id, forecastTarget, status, createdAt]
+      properties:
+        id:
+          type: integer
+        forecastTarget:
+          type: integer
+        status:
+          type: string
+          enum: [idle, planning, materials_check, blocked, ready, in_progress, completed]
+        actualUnits:
+          type: ["integer", "null"]
+        scrapUnits:
+          type: ["integer", "null"]
+        yieldPercent:
+          type: ["number", "null"]
+        notes:
+          type: ["string", "null"]
+        startedAt:
+          type: ["string", "null"]
+        completedAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    GenerateProductionPlanInput:
+      type: object
+      properties:
+        productName:
+          type: string
+
+    BOMItem:
+      type: object
+      required: [id, productName, materialName, quantityPerUnit, unit]
+      properties:
+        id:
+          type: integer
+        productName:
+          type: string
+        materialName:
+          type: string
+        quantityPerUnit:
+          type: number
+        unit:
+          type: string
+
+    MaterialRequirement:
+      type: object
+      required: [materialName, requiredQuantity, availableQuantity, shortage, unit, status]
+      properties:
+        materialName:
+          type: string
+        requiredQuantity:
+          type: number
+        availableQuantity:
+          type: number
+        shortage:
+          type: number
+        unit:
+          type: string
+        status:
+          type: string
+
+    ProductionSummary:
+      type: object
+      required: [status, forecastTarget, materialsReady, blockedMaterials, completionPercent]
+      properties:
+        status:
+          type: string
+        forecastTarget:
+          type: ["integer", "null"]
+        materialsReady:
+          type: integer
+        blockedMaterials:
+          type: integer
+        completionPercent:
+          type: integer
+
+    # Inventory
+    Material:
+      type: object
+      required: [id, name, availableQuantity, requiredQuantity, safetyStock, unit, status]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        availableQuantity:
+          type: number
+        requiredQuantity:
+          type: number
+        safetyStock:
+          type: number
+        unit:
+          type: string
+        status:
+          type: string
+          enum: [sufficient, low, critical, awaiting_delivery]
+        shortage:
+          type: number
+        lastUpdated:
+          type: string
+
+    FinishedGood:
+      type: object
+      required: [id, name, quantity, unit]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        quantity:
+          type: number
+        unit:
+          type: string
+
+    InventoryGap:
+      type: object
+      required: [materialName, shortage, priority]
+      properties:
+        materialName:
+          type: string
+        shortage:
+          type: number
+        unit:
+          type: string
+        priority:
+          type: string
+          enum: [critical, high, medium, low]
+
+    SufficiencyResult:
+      type: object
+      required: [isReady, shortages, readyMaterials, totalMaterials]
+      properties:
+        isReady:
+          type: boolean
+        shortages:
+          type: array
+          items:
+            $ref: "#/components/schemas/InventoryGap"
+        readyMaterials:
+          type: integer
+        totalMaterials:
+          type: integer
+
+    MaterialReceiptInput:
+      type: object
+      required: [materialName, quantity]
+      properties:
+        materialName:
+          type: string
+        quantity:
+          type: number
+        supplierId:
+          type: ["integer", "null"]
+
+    InventoryMovement:
+      type: object
+      required: [id, type, materialName, quantity, description, createdAt]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [receipt, consumption, adjustment]
+        materialName:
+          type: string
+        quantity:
+          type: number
+        description:
+          type: string
+        createdAt:
+          type: string
+
+    InventorySummary:
+      type: object
+      required: [totalRawMaterials, totalFinishedGoods, lowStockItems, criticalShortages, productionReadiness, lastMovement, stockHealthScore]
+      properties:
+        totalRawMaterials:
+          type: integer
+        totalFinishedGoods:
+          type: integer
+        lowStockItems:
+          type: integer
+        criticalShortages:
+          type: integer
+        productionReadiness:
+          type: string
+          enum: [ready, partial, blocked]
+        lastMovement:
+          type: string
+        stockHealthScore:
+          type: integer
+
+    # Supplier
+    Supplier:
+      type: object
+      required: [id, name, material, unitCost, leadTimeDays, rating, currency]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        material:
+          type: string
+        unitCost:
+          type: number
+        leadTimeDays:
+          type: integer
+        rating:
+          type: string
+          enum: [preferred, standard, backup]
+        currency:
+          type: string
+
+    PurchaseOrder:
+      type: object
+      required: [id, poNumber, supplierId, supplierName, material, quantity, unitCost, totalCost, status, createdAt]
+      properties:
+        id:
+          type: integer
+        poNumber:
+          type: string
+        supplierId:
+          type: integer
+        supplierName:
+          type: string
+        material:
+          type: string
+        quantity:
+          type: number
+        unitCost:
+          type: number
+        totalCost:
+          type: number
+        leadTimeDays:
+          type: integer
+        status:
+          type: string
+          enum: [draft, submitted, pending_approval, approved, rejected, delivered]
+        createdAt:
+          type: string
+        deliveredAt:
+          type: ["string", "null"]
+
+    PurchaseOrderInput:
+      type: object
+      required: [supplierId, material, quantity]
+      properties:
+        supplierId:
+          type: integer
+        material:
+          type: string
+        quantity:
+          type: number
+
+    ProcurementRequest:
+      type: object
+      required: [id, material, requiredQuantity, priority, status, createdAt]
+      properties:
+        id:
+          type: integer
+        material:
+          type: string
+        requiredQuantity:
+          type: number
+        unit:
+          type: string
+        priority:
+          type: string
+          enum: [critical, high, medium, low]
+        status:
+          type: string
+          enum: [pending, in_progress, fulfilled]
+        createdAt:
+          type: string
+
+    SupplierSummary:
+      type: object
+      required: [totalSuppliers, pendingPOs, awaitingDelivery, totalProcurementCost, approvedOrders, lastDelivery]
+      properties:
+        totalSuppliers:
+          type: integer
+        pendingPOs:
+          type: integer
+        awaitingDelivery:
+          type: integer
+        totalProcurementCost:
+          type: number
+        approvedOrders:
+          type: integer
+        lastDelivery:
+          type: string
+
+    # Finance
+    Budget:
+      type: object
+      required: [id, totalBudget, allocatedFunds, availableFunds, currency, lastUpdated]
+      properties:
+        id:
+          type: integer
+        totalBudget:
+          type: number
+        allocatedFunds:
+          type: number
+        availableFunds:
+          type: number
+        currency:
+          type: string
+        lastUpdated:
+          type: string
+
+    BudgetUpdate:
+      type: object
+      properties:
+        totalBudget:
+          type: number
+
+    Transaction:
+      type: object
+      required: [id, type, amount, description, relatedPO, createdAt]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [allocation, release]
+        amount:
+          type: number
+        description:
+          type: string
+        relatedPO:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    POApprovalInput:
+      type: object
+      required: [decision]
+      properties:
+        decision:
+          type: string
+          enum: [approved, rejected]
+        notes:
+          type: string
+
+    FinanceSummary:
+      type: object
+      required: [totalBudget, allocatedFunds, availableFunds, pendingApprovals, approvedPOs, budgetUtilizationPercent]
+      properties:
+        totalBudget:
+          type: number
+        allocatedFunds:
+          type: number
+        availableFunds:
+          type: number
+        pendingApprovals:
+          type: integer
+        approvedPOs:
+          type: integer
+        budgetUtilizationPercent:
+          type: number
+
+    # HR
+    Employee:
+      type: object
+      required: [id, name, role, department, availability]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        role:
+          type: string
+        department:
+          type: string
+        availability:
+          type: string
+          enum: [available, assigned, unavailable]
+
+    WorkforceAllocation:
+      type: object
+      required: [totalEmployees, availableEmployees, assignedEmployees, utilizationPercent, status]
+      properties:
+        totalEmployees:
+          type: integer
+        availableEmployees:
+          type: integer
+        assignedEmployees:
+          type: integer
+        utilizationPercent:
+          type: number
+        status:
+          type: string
+
+    HRSummary:
+      type: object
+      required: [totalEmployees, availableEmployees, assignedEmployees, utilizationPercent, staffingRequests, productionWorkforceStatus]
+      properties:
+        totalEmployees:
+          type: integer
+        availableEmployees:
+          type: integer
+        assignedEmployees:
+          type: integer
+        utilizationPercent:
+          type: number
+        staffingRequests:
+          type: integer
+        productionWorkforceStatus:
+          type: string
+
+    # LLM
+    ExplanationRequest:
+      type: object
+      required: [question]
+      properties:
+        question:
+          type: string
+        context:
+          type: ["string", "null"]
+
+    ExplanationResponse:
+      type: object
+      required: [summary, recommendation, nextAction]
+      properties:
+        summary:
+          type: string
+        recommendation:
+          type: string
+        nextAction:
+          type: string
+        detailedExplanation:
+          type: ["string", "null"]
+
+    # CSV Upload & Products
+    CsvUploadBody:
+      type: object
+      properties:
+        csv:
+          type: string
+        data:
+          type: string
+
+    CsvUploadResult:
+      type: object
+      required: [uploadId, totalProducts, bestSellers, worstSellers, averageProducts, products, modelUsed]
+      properties:
+        uploadId:
+          type: integer
+        totalProducts:
+          type: integer
+        bestSellers:
+          type: integer
+        worstSellers:
+          type: integer
+        averageProducts:
+          type: integer
+        topProduct:
+          type: object
+          properties:
+            name:
+              type: string
+            totalSales:
+              type: number
+            rank:
+              type: string
+        bottomProduct:
+          type: object
+          properties:
+            name:
+              type: string
+            totalSales:
+              type: number
+            rank:
+              type: string
+        modelUsed:
+          type: string
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProductSalesData"
+
+    ProductSalesData:
+      type: object
+      required: [id, productName, category, q1Sales, q2Sales, q3Sales, q4Sales, totalSales, avgQuarterlySales, salesRank, trend, createdAt]
+      properties:
+        id:
+          type: integer
+        uploadId:
+          type: integer
+        productName:
+          type: string
+        category:
+          type: string
+        q1Sales:
+          type: number
+        q2Sales:
+          type: number
+        q3Sales:
+          type: number
+        q4Sales:
+          type: number
+        totalSales:
+          type: number
+        avgQuarterlySales:
+          type: number
+        salesRank:
+          type: string
+          enum: [best_seller, average, worst_seller]
+        trend:
+          type: string
+          enum: [rising, stable, declining]
+        forecastedUnits:
+          type: ["integer", "null"]
+        forecastStrategy:
+          type: ["string", "null"]
+        forecastedAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    # Product Workflows
+    ProductWorkflowBase:
+      type: object
+      required: [id, productId, productName, forecastedUnits, forecastStrategy, stage, status, isPaused, isCancelled, createdAt, lastUpdated]
+      properties:
+        id:
+          type: integer
+        productId:
+          type: integer
+        productName:
+          type: string
+        forecastedUnits:
+          type: integer
+        forecastStrategy:
+          type: string
+        stage:
+          type: string
+        status:
+          type: string
+        isPaused:
+          type: boolean
+        isCancelled:
+          type: boolean
+        produced:
+          type: boolean
+          default: false
+        completedAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        lastUpdated:
+          type: string
+
+    ProductWorkflowEventItem:
+      type: object
+      required: [id, workflowId, stage, eventType, description, performedBy, createdAt]
+      properties:
+        id:
+          type: integer
+        workflowId:
+          type: integer
+        stage:
+          type: string
+        eventType:
+          type: string
+        description:
+          type: string
+        performedBy:
+          type: string
+        createdAt:
+          type: string
+
+    ProductWorkflowApprovalItem:
+      type: object
+      required: [id, workflowId, stage, type, status, requestedAt]
+      properties:
+        id:
+          type: integer
+        workflowId:
+          type: integer
+        stage:
+          type: string
+        type:
+          type: string
+        status:
+          type: string
+        requestedAt:
+          type: string
+        decidedAt:
+          type: ["string", "null"]
+        decidedBy:
+          type: ["string", "null"]
+        reason:
+          type: ["string", "null"]
+        onReject:
+          type: ["string", "null"]
+
+    ProductWorkflowSummary:
+      allOf:
+        - $ref: "#/components/schemas/ProductWorkflowBase"
+        - type: object
+          properties:
+            latestEvent:
+              nullable: true
+              allOf:
+                - $ref: "#/components/schemas/ProductWorkflowEventItem"
+            pendingApproval:
+              nullable: true
+              allOf:
+                - $ref: "#/components/schemas/ProductWorkflowApprovalItem"
+
+    ProductWorkflowDetail:
+      allOf:
+        - $ref: "#/components/schemas/ProductWorkflowBase"
+        - type: object
+          properties:
+            events:
+              type: array
+              items:
+                $ref: "#/components/schemas/ProductWorkflowEventItem"
+            approvals:
+              type: array
+              items:
+                $ref: "#/components/schemas/ProductWorkflowApprovalItem"
+
+    PendingApprovalItem:
+      allOf:
+        - $ref: "#/components/schemas/ProductWorkflowApprovalItem"
+        - type: object
+          properties:
+            workflow:
+              nullable: true
+              allOf:
+                - $ref: "#/components/schemas/ProductWorkflowBase"
+
+    LaunchWorkflowsInput:
+      type: object
+      properties:
+        productIds:
+          type: array
+          items:
+            type: integer
+
+    LaunchWorkflowsResult:
+      type: object
+      required: [launched, skipped, workflows]
+      properties:
+        launched:
+          type: integer
+        skipped:
+          type: integer
+        workflows:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProductWorkflowBase"
+
+    WorkflowApproveInput:
+      type: object
+      properties:
+        reason:
+          type: string
+        decidedBy:
+          type: string
+
+    WorkflowRejectInput:
+      type: object
+      required: [reason, onReject]
+      properties:
+        reason:
+          type: string
+        onReject:
+          type: string
+          enum: [cancel, hold]
+        decidedBy:
+          type: string
+
+    WorkflowResumeInput:
+      type: object
+      properties:
+        reason:
+          type: string
+
+    AuditEntry:
+      type: object
+      required: [id, workflowId, productName, forecastStrategy, stage, type, status, requestedAt]
+      properties:
+        id:
+          type: integer
+        workflowId:
+          type: integer
+        productName:
+          type: string
+        forecastStrategy:
+          type: string
+        workflowStatus:
+          type: string
+        stage:
+          type: string
+        type:
+          type: string
+        status:
+          type: string
+        requestedAt:
+          type: string
+        decidedAt:
+          type: ["string", "null"]
+        decidedBy:
+          type: ["string", "null"]
+        reason:
+          type: ["string", "null"]
+        onReject:
+          type: ["string", "null"]
+        attemptNumber:
+          type: integer
+
+    CompleteProductionInput:
+      type: object
+      properties:
+        actualUnits:
+          type: integer
+        scrapUnits:
+          type: integer
+        notes:
+          type: string
+
+    StockProjectionItem:
+      type: object
+      required: [materialName, unit, currentStock, requiredForProduction, projectedRemaining, projectedStatus]
+      properties:
+        materialName:
+          type: string
+        unit:
+          type: string
+        currentStock:
+          type: number
+        requiredForProduction:
+          type: number
+        projectedRemaining:
+          type: number
+        projectedStatus:
+          type: string
+          enum: [sufficient, low, depleted]
+
+    BulkPOResult:
+      type: object
+      required: [created, skipped, purchaseOrders]
+      properties:
+        created:
+          type: integer
+        skipped:
+          type: integer
+        purchaseOrders:
+          type: array
+          items:
+            $ref: "#/components/schemas/PurchaseOrder"
